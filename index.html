@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cirkulär Ekonomi – Lär dig på ditt sätt</title>
+  <style>
+    :root {
+      --primary: #1b4332;
+      --secondary: #2d6a4f;
+      --accent: #40916c;
+      --light: #95d5b2;
+      --pale: #d8f3dc;
+      --bg: #f0f7f4;
+      --surface: #ffffff;
+      --text: #1b4332;
+      --muted: #52796f;
+      --linear: #c1121f;
+      --linear-bg: #ffe0e0;
+      --circular: #2d6a4f;
+      --circular-bg: #d8f3dc;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(27, 67, 50, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 2rem 1.5rem 1.5rem;
+      text-align: center;
+    }
+
+    header h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin-bottom: 0.4rem; }
+    header p { opacity: 0.9; font-size: 1rem; }
+
+    .progress-wrap {
+      max-width: 500px;
+      margin: 1.2rem auto 0;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--light);
+      border-radius: 5px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    .progress-text { font-size: 0.85rem; margin-top: 0.4rem; opacity: 0.85; }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    nav button {
+      padding: 0.45rem 0.85rem;
+      border: 2px solid var(--accent);
+      background: white;
+      color: var(--primary);
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    nav button:hover, nav button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    nav button.done::after { content: ' ✓'; }
+
+    main {
+      max-width: 820px;
+      margin: 2rem auto;
+      padding: 0 1rem 3rem;
+    }
+
+    .module {
+      display: none;
+      background: var(--surface);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.3s ease;
+    }
+
+    .module.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .module h2 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 1.5rem;
+    }
+
+    .module .intro {
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-top: 1rem;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: var(--secondary); }
+    .btn-secondary { background: var(--light); color: var(--primary); }
+    .btn-secondary:hover { background: #74c69d; }
+
+    /* Översikt */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    @media (max-width: 600px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+
+    .compare-card {
+      padding: 1.2rem;
+      border-radius: var(--radius);
+      border: 2px solid;
+    }
+
+    .compare-card.linear {
+      border-color: var(--linear);
+      background: var(--linear-bg);
+    }
+
+    .compare-card.circular {
+      border-color: var(--circular);
+      background: var(--circular-bg);
+    }
+
+    .compare-card h3 { margin-bottom: 0.5rem; font-size: 1.1rem; }
+
+    .flow-diagram {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .flow-step {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      background: white;
+    }
+
+    .flow-arrow { color: var(--muted); font-size: 1.2rem; }
+
+    .cycle-svg { display: block; margin: 1.5rem auto; max-width: 280px; width: 100%; }
+
+    /* Flashcards */
+    .flashcard-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .flashcard-counter { color: var(--muted); font-size: 0.9rem; }
+
+    .flashcard {
+      perspective: 1000px;
+      width: 100%;
+      max-width: 480px;
+      height: 220px;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, var(--light), var(--pale));
+      border: 2px solid var(--accent);
+      font-weight: 700;
+      font-size: 1.3rem;
+    }
+
+    .flashcard-back {
+      background: var(--secondary);
+      color: white;
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Quiz */
+    .quiz-score {
+      background: var(--pale);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .quiz-question {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      padding: 0.9rem 1rem;
+      margin: 0.5rem 0;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      background: white;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+
+    .quiz-option:hover:not(:disabled) { border-color: var(--accent); background: var(--pale); }
+    .quiz-option:disabled { cursor: default; }
+    .quiz-option.correct { border-color: #2d6a4f; background: var(--circular-bg); }
+    .quiz-option.wrong { border-color: var(--linear); background: var(--linear-bg); }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.correct { background: var(--circular-bg); }
+    .quiz-feedback.wrong { background: var(--linear-bg); }
+
+    /* Drag and drop */
+    .drag-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: var(--radius);
+      min-height: 60px;
+      margin-bottom: 1rem;
+    }
+
+    .draggable {
+      padding: 0.5rem 1rem;
+      background: var(--light);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      cursor: grab;
+      font-size: 0.9rem;
+      user-select: none;
+      transition: opacity 0.2s;
+    }
+
+    .draggable:active { cursor: grabbing; }
+    .draggable.dragging { opacity: 0.4; }
+
+    .drop-zones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .drop-zones { grid-template-columns: 1fr; }
+    }
+
+    .drop-zone {
+      min-height: 180px;
+      border: 2px dashed;
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .drop-zone.linear { border-color: var(--linear); background: rgba(193,18,31,0.05); }
+    .drop-zone.circular { border-color: var(--circular); background: rgba(45,106,79,0.05); }
+    .drop-zone h3 { margin-bottom: 0.8rem; font-size: 1rem; }
+    .drop-zone.drag-over { background: var(--pale); border-style: solid; }
+
+    .drop-zone .draggable {
+      display: block;
+      margin: 0.4rem 0;
+      cursor: grab;
+    }
+
+    .drop-zone .draggable.correct-item { border-color: var(--circular); background: var(--circular-bg); }
+    .drop-zone .draggable.wrong-item { border-color: var(--linear); background: var(--linear-bg); }
+
+    .sort-result {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .sort-result.show { display: block; }
+
+    /* Simulator */
+    .sim-controls { margin: 1.5rem 0; }
+
+    .sim-controls label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .sim-controls input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .sim-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .sim-results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 600px) {
+      .sim-results { grid-template-columns: 1fr; }
+    }
+
+    .sim-card {
+      padding: 1.2rem;
+      border-radius: var(--radius);
+      border: 2px solid;
+    }
+
+    .sim-card.disposable { border-color: var(--linear); background: var(--linear-bg); }
+    .sim-card.repairable { border-color: var(--circular); background: var(--circular-bg); }
+    .sim-card h4 { margin-bottom: 0.5rem; }
+    .sim-stat { font-size: 2rem; font-weight: 700; }
+    .sim-unit { font-size: 0.85rem; color: var(--muted); }
+
+    /* Case studies */
+    .case-list { display: flex; flex-direction: column; gap: 1rem; }
+
+    .case-card {
+      border: 2px solid var(--light);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .case-header {
+      padding: 1rem 1.2rem;
+      background: var(--pale);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .case-header:hover { background: var(--light); }
+    .case-body {
+      padding: 0 1.2rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s;
+    }
+
+    .case-card.open .case-body {
+      max-height: 300px;
+      padding: 1rem 1.2rem;
+    }
+
+    .case-card.open .case-arrow { transform: rotate(180deg); }
+    .case-arrow { transition: transform 0.3s; }
+
+    .case-tag {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      background: var(--accent);
+      color: white;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    /* Glossary */
+    .glossary-search {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid var(--light);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .glossary-search:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .glossary-list dt {
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--pale);
+    }
+
+    .glossary-list dt:first-child { border-top: none; margin-top: 0; }
+    .glossary-list dd { color: var(--muted); margin-left: 0; margin-top: 0.3rem; }
+    .glossary-list .hidden { display: none; }
+
+    /* Video */
+    .video-links { display: flex; flex-direction: column; gap: 1rem; }
+
+    .video-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border: 2px solid var(--light);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    .video-link:hover { border-color: var(--accent); }
+    .video-icon { font-size: 2rem; }
+    .video-link strong { display: block; margin-bottom: 0.2rem; }
+    .video-link span { font-size: 0.85rem; color: var(--muted); }
+
+    /* Reflektion */
+    .reflection textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 1rem;
+      border: 2px solid var(--light);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+    }
+
+    .reflection textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .saved-msg {
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .saved-msg.show { opacity: 1; }
+
+    /* R-strategier */
+    .r-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.8rem;
+      margin: 1.5rem 0;
+    }
+
+    .r-item {
+      padding: 1rem;
+      background: var(--pale);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .r-item:hover, .r-item.active {
+      border-color: var(--accent);
+      background: var(--light);
+    }
+
+    .r-item strong { display: block; font-size: 1.1rem; margin-bottom: 0.3rem; }
+    .r-item span { font-size: 0.8rem; color: var(--muted); }
+
+    .r-detail {
+      padding: 1rem;
+      background: var(--bg);
+      border-radius: 8px;
+      min-height: 80px;
+      margin-top: 0.5rem;
+    }
+
+    /* TTS */
+    .tts-btn {
+      background: none;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+    }
+
+    .tts-btn:hover { background: var(--pale); }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    /* Envac case card */
+    .envac-card .case-body { max-height: none !important; }
+    .case-card.open .envac-card .case-body { max-height: 900px; }
+
+    .envac-content { margin-bottom: 1rem; }
+    .envac-content > p { margin-bottom: 1rem; color: var(--muted); }
+
+    .envac-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin: 1rem 0;
+    }
+
+    @media (max-width: 600px) { .envac-grid { grid-template-columns: 1fr; } }
+
+    .envac-feature {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 0.9rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .envac-icon { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+    .envac-feature strong { display: block; color: var(--primary); margin-bottom: 0.3rem; font-size: 0.95rem; }
+    .envac-feature p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+
+    .envac-stat-row {
+      display: flex;
+      gap: 1rem;
+      margin: 1rem 0;
+      flex-wrap: wrap;
+    }
+
+    .envac-stat {
+      flex: 1;
+      min-width: 100px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 10px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .envac-stat-num { font-size: 1.6rem; font-weight: 700; }
+    .envac-stat-label { font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
+
+    .envac-quote {
+      font-style: italic;
+      border-left: 3px solid var(--light);
+      padding-left: 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.8rem;
+    }
+
+    /* Envac standalone module */
+    .envac-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .envac-hero-logo { font-size: 3rem; }
+    .envac-hero h3 { margin: 0 0 0.3rem; font-size: 1.3rem; }
+    .envac-hero p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+
+    .envac-module-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    @media (max-width: 600px) { .envac-module-grid { grid-template-columns: 1fr; } }
+
+    .envac-module-card {
+      padding: 1.2rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--light);
+      background: var(--surface);
+    }
+
+    .envac-module-card .emc-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+    .envac-module-card h4 { color: var(--primary); margin-bottom: 0.4rem; }
+    .envac-module-card p { color: var(--muted); font-size: 0.9rem; margin: 0; }
+
+    .envac-numbers {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+    }
+
+    .envac-num-box {
+      flex: 1;
+      min-width: 120px;
+      background: var(--pale);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      border: 2px solid var(--light);
+    }
+
+    .envac-num-box .big { font-size: 2rem; font-weight: 700; color: var(--primary); }
+    .envac-num-box .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .envac-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      border: 2px solid var(--accent);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      transition: all 0.2s;
+    }
+
+    .envac-link:hover { background: var(--accent); color: white; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cirkulär Ekonomi</h1>
+    <p>Lär dig på ditt sätt – välj en modul nedan</p>
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="progressText">0 av 10 moduler klara</div>
+    </div>
+  </header>
+
+  <nav id="mainNav">
+    <button data-module="overview" class="active">Översikt</button>
+    <button data-module="rstrategies">R-strategier</button>
+    <button data-module="flashcards">Begreppskort</button>
+    <button data-module="quiz">Quiz</button>
+    <button data-module="dragdrop">Sortera</button>
+    <button data-module="simulator">Simulator</button>
+    <button data-module="cases">Exempel</button>
+    <button data-module="glossary">Ordlista</button>
+    <button data-module="reflection">Reflektion</button>
+    <button data-module="envac">🌀 Envac</button>
+  </nav>
+
+  <main>
+    <!-- ÖVERSIKT -->
+    <section id="overview" class="module active">
+      <h2>Vad är cirkulär ekonomi?
+        <button class="tts-btn" onclick="speakText('Cirkulär ekonomi är ett ekonomiskt system där inget går till spillo. Istället för att ta råvaror, tillverka, använda och kasta, designar vi produkter så att material kan återanvändas om och om igen. Det handlar om att hålla resurser i kretslopp så länge som möjligt.')">🔊 Lyssna</button>
+      </h2>
+      <p class="intro">Förstå skillnaden mellan linjär och cirkulär ekonomi – grunden för allt annat.</p>
+
+      <div class="compare-grid">
+        <div class="compare-card linear">
+          <h3>Linjär ekonomi</h3>
+          <div class="flow-diagram">
+            <span class="flow-step">Ta</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Tillverka</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Använd</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-step">Kasta</span>
+          </div>
+          <p>Resurser tas från jorden, blir produkter och blir till slut avfall. Modellen "take-make-waste".</p>
+        </div>
+        <div class="compare-card circular">
+          <h3>Cirkulär ekonomi</h3>
+          <svg class="cycle-svg" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="75" fill="none" stroke="#40916c" stroke-width="6"/>
+            <polygon points="100,20 108,38 92,38" fill="#40916c"/>
+            <text x="100" y="55" text-anchor="middle" font-size="11" fill="#1b4332">Designa</text>
+            <text x="155" y="110" text-anchor="middle" font-size="11" fill="#1b4332">Använd</text>
+            <text x="100" y="165" text-anchor="middle" font-size="11" fill="#1b4332">Återvinn</text>
+            <text x="45" y="110" text-anchor="middle" font-size="11" fill="#1b4332">Reparera</text>
+          </svg>
+          <p>Produkter och material cirkulerar i slutna kretslopp. Avfall designas bort från början.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.5rem">Tre principer (Ellen MacArthur Foundation)</h3>
+      <ol style="margin: 1rem 0 0 1.2rem; color: var(--muted);">
+        <li><strong style="color:var(--text)">Designa bort avfall och förorening</strong> – redan i produktdesignen</li>
+        <li><strong style="color:var(--text)">Håll produkter och material i bruk</strong> – längre livslängd, reparation, återanvändning</li>
+        <li><strong style="color:var(--text)">Regenerera natur</strong> – ge tillbaka mer än vi tar</li>
+      </ol>
+
+      <button class="btn" onclick="markComplete('overview')">Markera som klar ✓</button>
+    </section>
+
+    <!-- R-STRATEGIER -->
+    <section id="rstrategies" class="module">
+      <h2>R-strategierna</h2>
+      <p class="intro">Klicka på varje strategi för att lära dig mer. Ju högre upp i listan, desto bättre för miljön.</p>
+
+      <div class="r-grid" id="rGrid"></div>
+      <div class="r-detail" id="rDetail">Klicka på en strategi ovan.</div>
+
+      <button class="btn" onclick="markComplete('rstrategies')">Markera som klar ✓</button>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flashcards" class="module">
+      <h2>Begreppskort</h2>
+      <p class="intro">Klicka på kortet för att vända det. Använd pilarna för att bläddra.</p>
+
+      <div class="flashcard-nav">
+        <button class="btn btn-secondary" onclick="prevCard()">← Föregående</button>
+        <span class="flashcard-counter" id="cardCounter">1 / 10</span>
+        <button class="btn btn-secondary" onclick="nextCard()">Nästa →</button>
+      </div>
+
+      <div class="flashcard" id="flashcard" onclick="this.classList.toggle('flipped')">
+        <div class="flashcard-inner">
+          <div class="flashcard-front" id="cardFront"></div>
+          <div class="flashcard-back" id="cardBack"></div>
+        </div>
+      </div>
+      <p class="flashcard-hint">Klicka på kortet för att vända</p>
+
+      <button class="btn" onclick="markComplete('flashcards')">Markera som klar ✓</button>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="module">
+      <h2>Quiz</h2>
+      <p class="intro">Testa dina kunskaper! Du får direkt feedback på varje fråga.</p>
+
+      <div class="quiz-score" id="quizScore">Poäng: 0 / 0</div>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="btn" id="quizNextBtn" style="display:none" onclick="nextQuizQuestion()">Nästa fråga →</button>
+
+      <button class="btn" onclick="markComplete('quiz')" style="margin-left:0.5rem">Markera som klar ✓</button>
+    </section>
+
+    <!-- DRAG AND DROP -->
+    <section id="dragdrop" class="module">
+      <h2>Sortera: Linjär vs Cirkulär</h2>
+      <p class="intro">Dra varje påstående till rätt kategori. Klicka "Kontrollera" när du är klar.</p>
+
+      <div class="drag-items" id="dragPool"></div>
+
+      <div class="drop-zones">
+        <div class="drop-zone linear" data-type="linear">
+          <h3>🔴 Linjär ekonomi</h3>
+        </div>
+        <div class="drop-zone circular" data-type="circular">
+          <h3>🟢 Cirkulär ekonomi</h3>
+        </div>
+      </div>
+
+      <div class="sort-result" id="sortResult"></div>
+      <button class="btn" onclick="checkSorting()">Kontrollera svar</button>
+      <button class="btn btn-secondary" onclick="resetSorting()">Börja om</button>
+      <button class="btn" onclick="markComplete('dragdrop')">Markera som klar ✓</button>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section id="simulator" class="module">
+      <h2>Livscykel-simulator</h2>
+      <p class="intro">Jämför miljöpåverkan: en engångsprodukt vs en reparerbar produkt över tid.</p>
+
+      <div class="sim-controls">
+        <label for="years">Hur många år vill du använda produkten?</label>
+        <input type="range" id="years" min="1" max="25" value="8" oninput="updateSim()">
+        <div class="sim-value"><span id="yearsVal">8</span> år</div>
+      </div>
+
+      <div class="sim-results">
+        <div class="sim-card disposable">
+          <h4>Engångsprodukt</h4>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem">Livslängd ~2 år, kan inte repareras</p>
+          <div class="sim-stat" id="simDisposable">4</div>
+          <div class="sim-unit">produkter köpta totalt</div>
+          <div class="sim-unit" id="simDisposableCo2" style="margin-top:0.5rem"></div>
+        </div>
+        <div class="sim-card repairable">
+          <h4>Reparerbar produkt</h4>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem">Livslängd ~10 år med reparationer</p>
+          <div class="sim-stat" id="simRepairable">1</div>
+          <div class="sim-unit">produkt + <span id="simRepairs">0</span> reparationer</div>
+          <div class="sim-unit" id="simRepairableCo2" style="margin-top:0.5rem"></div>
+        </div>
+      </div>
+
+      <p style="margin-top:1rem;color:var(--muted);font-size:0.9rem" id="simSummary"></p>
+
+      <button class="btn" onclick="markComplete('simulator')">Markera som klar ✓</button>
+    </section>
+
+    <!-- CASE STUDIES -->
+    <section id="cases" class="module">
+      <h2>Verkliga exempel</h2>
+      <p class="intro">Så tillämpar företag och organisationer cirkulär ekonomi i praktiken.</p>
+
+      <div class="case-list">
+        <div class="case-card">
+          <div class="case-header" onclick="toggleCase(this)">
+            <span>Patagonia – Worn Wear</span>
+            <span class="case-arrow">▼</span>
+          </div>
+          <div class="case-body">
+            <p>Patagonia erbjuder reparation av sina kläder gratis eller till låg kostnad. Worn Wear-programmet säljer begagnade kläder och uppmuntrar kunder att köpa second hand istället för nytt.</p>
+            <span class="case-tag">Reparera & Återanvänd</span>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header" onclick="toggleCase(this)">
+            <span>IKEA – Buy Back & Resell</span>
+            <span class="case-arrow">▼</span>
+          </div>
+          <div class="case-body">
+            <p>IKEA köper tillbaka begagnade möbler från kunder och säljer dem vidare i second hand-avdelningar. Möbler som inte kan säljas återvinns till nya material.</p>
+            <span class="case-tag">Återköp & Återvinning</span>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header" onclick="toggleCase(this)">
+            <span>Philips – Lighting as a Service</span>
+            <span class="case-arrow">▼</span>
+          </div>
+          <div class="case-body">
+            <p>Philips erbjuder belysning som en tjänst: kunden betalar för ljus, inte för armaturer. Philips äger produkterna och ansvarar för underhåll, reparation och återvinning.</p>
+            <span class="case-tag">Produkt som tjänst</span>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header" onclick="toggleCase(this)">
+            <span>Interface – Grön matta</span>
+            <span class="case-arrow">▼</span>
+          </div>
+          <div class="case-body">
+            <p>Interface tillverkar mattor med återvunna material och tar tillbaka gamla mattor för att göra nya. Målet är att eliminera all negativ miljöpåverkan till 2020.</p>
+            <span class="case-tag">Materialåtervinning</span>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header" onclick="toggleCase(this)">
+            <span>Kalundborg – Industrial symbiosis</span>
+            <span class="case-arrow">▼</span>
+          </div>
+          <div class="case-body">
+            <p>I danska Kalundborg delar företag biprodukter: värme från kraftverket värmer växthus, gipsavfall blir gips till väggar, och avfallsströmmar blir råmaterial för grannföretag.</p>
+            <span class="case-tag">Industriell symbios</span>
+          </div>
+        </div>
+
+        <div class="case-card envac-card">
+          <div class="case-header" onclick="toggleCase(this)">
+            <span>🌀 Envac – Automatiserad sopsugsteknik</span>
+            <span class="case-arrow">▼</span>
+          </div>
+          <div class="case-body">
+            <div class="envac-content">
+              <p>Envac uppfann sopsugstekniken på 1960-talet och är idag världsledande inom automatiserad avfallsinsamling. Systemet transporterar avfall via underjordiska rörledningar med lufttryck direkt till en central terminal – utan sopbilar i gatumiljön.</p>
+
+              <div class="envac-grid">
+                <div class="envac-feature">
+                  <span class="envac-icon">🏙️</span>
+                  <strong>Smarta städer</strong>
+                  <p>Systemet är installerat i bl.a. Stockholm (Norra Djurgårdsstaden), Singapore, Seoul och Dubai. Det frigör gatuutrymme och minskar bullret i städerna.</p>
+                </div>
+                <div class="envac-feature">
+                  <span class="envac-icon">♻️</span>
+                  <strong>Källsortering i kretslopp</strong>
+                  <p>Envacs lösningar möjliggör enkel fraktionssortering vid källan. Rätt sorterat avfall blir råmaterial igen – direkt stöd för cirkulär ekonomi.</p>
+                </div>
+                <div class="envac-feature">
+                  <span class="envac-icon">📊</span>
+                  <strong>AI och datadriven drift</strong>
+                  <p>Sensorer samlar in data dygnet runt. AI analyserar användarmönster och optimerar energiförbrukning och insamlingsflöden i realtid.</p>
+                </div>
+                <div class="envac-feature">
+                  <span class="envac-icon">🚛</span>
+                  <strong>Drastiskt färre transporter</strong>
+                  <p>I Norra Sofia-projektet (Stockholm) beräknas insamlingstiden minska från 60 timmar till bara 2 timmar per vecka. Det minskar CO₂-utsläpp och slitage på infrastrukturen.</p>
+                </div>
+              </div>
+
+              <div class="envac-stat-row">
+                <div class="envac-stat">
+                  <div class="envac-stat-num">−50%</div>
+                  <div class="envac-stat-label">Lägre transport- och insamlingskostnader</div>
+                </div>
+                <div class="envac-stat">
+                  <div class="envac-stat-num">24/7</div>
+                  <div class="envac-stat-label">Automatisk drift utan manuellt arbete</div>
+                </div>
+                <div class="envac-stat">
+                  <div class="envac-stat-num">300 kg</div>
+                  <div class="envac-stat-label">Avfall per timme och inkast</div>
+                </div>
+              </div>
+
+              <p class="envac-quote">"Med vår nästa generations återvinningslösningar leder Envac vägen för att forma en mer hållbar framtid och cirkulär ekonomi."</p>
+            </div>
+            <span class="case-tag">Smart avfallshantering</span>
+            <span class="case-tag" style="margin-left:0.4rem">Återvinning</span>
+            <span class="case-tag" style="margin-left:0.4rem">AI & Data</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.5rem">Lär dig mer (video)</h3>
+      <div class="video-links" style="margin-top:1rem">
+        <a class="video-link" href="https://www.youtube.com/watch?v=LmrUCacRXPc" target="_blank" rel="noopener">
+          <span class="video-icon">▶️</span>
+          <div>
+            <strong>Ellen MacArthur Foundation – Explaining the Circular Economy</strong>
+            <span>Grundläggande animation om cirkulär ekonomi (engelska)</span>
+          </div>
+        </a>
+        <a class="video-link" href="https://www.youtube.com/watch?v=vdYLI5N5L3w" target="_blank" rel="noopener">
+          <span class="video-icon">▶️</span>
+          <div>
+            <strong>What is Circular Economy?</strong>
+            <span>Kort introduktion till konceptet (engelska)</span>
+          </div>
+        </a>
+      </div>
+
+      <button class="btn" onclick="markComplete('cases')">Markera som klar ✓</button>
+    </section>
+
+    <!-- GLOSSARY -->
+    <section id="glossary" class="module">
+      <h2>Ordlista</h2>
+      <p class="intro">Sök bland alla begrepp inom cirkulär ekonomi.</p>
+
+      <input type="search" class="glossary-search" placeholder="Sök begrepp..." oninput="filterGlossary(this.value)">
+
+      <dl class="glossary-list" id="glossaryList"></dl>
+
+      <button class="btn" onclick="markComplete('glossary')">Markera som klar ✓</button>
+    </section>
+
+    <!-- REFLECTION -->
+    <section id="reflection" class="module">
+      <h2>Reflektion – vad kan du göra?</h2>
+      <p class="intro">Skriv ner dina egna idéer om hur du kan bidra till cirkulär ekonomi i vardagen. Dina anteckningar sparas lokalt i webbläsaren.</p>
+
+      <div class="reflection">
+        <textarea id="reflectionText" placeholder="T.ex. reparera kläder istället för att köpa nytt, låna verktyg, köpa second hand, sortera avfall bättre..."></textarea>
+        <button class="btn" onclick="saveReflection()">Spara anteckningar</button>
+        <div class="saved-msg" id="savedMsg">✓ Sparat!</div>
+      </div>
+
+      <h3 style="margin-top:2rem">Snabba tips för vardagen</h3>
+      <ul style="margin: 1rem 0 0 1.2rem; color: var(--muted);">
+        <li>Fråga dig: behöver jag verkligen köpa nytt?</li>
+        <li>Reparera, laga, sy om – innan du kastar</li>
+        <li>Låna eller hyr det du sällan använder</li>
+        <li>Köp second hand och sälj det du inte längre behöver</li>
+        <li>Välj produkter som går att reparera och återvinna</li>
+      </ul>
+
+      <button class="btn" onclick="markComplete('reflection')">Markera som klar ✓</button>
+    </section>
+
+    <!-- ENVAC -->
+    <section id="envac" class="module">
+      <h2>Envac – Framtidens avfallshantering</h2>
+      <p class="intro">Hur ett svenskt företag revolutionerar avfallshantering och driver den cirkulära ekonomin framåt.</p>
+
+      <div class="envac-hero">
+        <div class="envac-hero-logo">🌀</div>
+        <div>
+          <h3>Envac Group</h3>
+          <p>Grundat i Sverige på 1960-talet. Uppfinnarna av pneumatisk sopsugsteknik – nu installerat i städer världen över.</p>
+        </div>
+      </div>
+
+      <h3>Vad gör Envac?</h3>
+      <p style="color:var(--muted);margin:0.8rem 0 1rem">Envac bygger automatiserade avfallsinsamlingssystem där avfall sugs genom underjordiska rörledningar med lufttryck till en central terminal. Inga sopbilar behövs i gatumiljön – systemet drivs dygnet runt, helt automatiskt.</p>
+
+      <div class="envac-module-grid">
+        <div class="envac-module-card">
+          <span class="emc-icon">🔧</span>
+          <h4>Pneumatisk sopsug</h4>
+          <p>Avfall kastas i speciella inkast och transporteras via underjordiska rör med lufttryck. Systemet kan hantera upp till 300 kg avfall per timme och inkast.</p>
+        </div>
+        <div class="envac-module-card">
+          <span class="emc-icon">📊</span>
+          <h4>Envac Automation Platform (EAP)</h4>
+          <p>AI-drivet styrsystem som samlar in realtidsdata från sensorer, optimerar energianvändning och kan följa användarbeteenden för att öka återvinningsgraden.</p>
+        </div>
+        <div class="envac-module-card">
+          <span class="emc-icon">♻️</span>
+          <h4>ReFlow – Källsortering</h4>
+          <p>Envacs nästa generations sorteringslösning möjliggör fraktionssortering vid källan. Rätt material hamnar i rätt flöde och kan återvinnas utan kvalitetsförlust.</p>
+        </div>
+        <div class="envac-module-card">
+          <span class="emc-icon">🏙️</span>
+          <h4>Eftermontering i befintliga städer</h4>
+          <p>Envac kan även installeras i befintliga stadsdelar med minimal markpåverkan, tack vare kompakta rördiametrar och moderna borrtekniker utan grävning.</p>
+        </div>
+      </div>
+
+      <h3>Nyckeltal</h3>
+      <div class="envac-numbers">
+        <div class="envac-num-box">
+          <div class="big">−50%</div>
+          <div class="label">Lägre insamlings&shy;kostnader vs traditionella system</div>
+        </div>
+        <div class="envac-num-box">
+          <div class="big">2 h</div>
+          <div class="label">Insamlingstid/vecka (vs 60 h manuellt) i Norra Sofia, Stockholm</div>
+        </div>
+        <div class="envac-num-box">
+          <div class="big">24/7</div>
+          <div class="label">Automatisk drift utan sopbilstransporter</div>
+        </div>
+        <div class="envac-num-box">
+          <div class="big">−30%</div>
+          <div class="label">Minskning av skadedjurs&shy;angrepp</div>
+        </div>
+      </div>
+
+      <h3>Koppling till cirkulär ekonomi</h3>
+      <div class="compare-grid" style="margin-top:1rem">
+        <div class="compare-card linear">
+          <h3>Traditionell avfallshantering</h3>
+          <ul style="margin:0.5rem 0 0 1.2rem;color:var(--muted);font-size:0.9rem">
+            <li>Sopbilar kör fasta rutter dagligen</li>
+            <li>Höga transport- och koldioxidutsläpp</li>
+            <li>Manuellt arbete och risk för olyckor</li>
+            <li>Blandavfall svårt att sortera i efterhand</li>
+          </ul>
+        </div>
+        <div class="compare-card circular">
+          <h3>Envacs cirkulära system</h3>
+          <ul style="margin:0.5rem 0 0 1.2rem;color:var(--muted);font-size:0.9rem">
+            <li>Automatiserad insamling utan sopbilar</li>
+            <li>Fraktionssortering redan vid källan</li>
+            <li>Data och AI optimerar flöden</li>
+            <li>Material återförs till kretsloppet</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.5rem">Installerat i världens städer</h3>
+      <p style="color:var(--muted);margin:0.5rem 0 1rem">Envacs system finns i bl.a. Stockholm (Norra Djurgårdsstaden, Hammarby Sjöstad), Singapore, Seoul, Dubai, Barcelona, Bergen och Odense.</p>
+
+      <a class="envac-link" href="https://www.envacgroup.com/se/" target="_blank" rel="noopener">🔗 Besök Envac.com</a>
+
+      <button class="btn" onclick="markComplete('envac')" style="margin-left:0.8rem;margin-top:1.5rem">Markera som klar ✓</button>
+    </section>
+  </main>
+
+  <footer>
+    Cirkulär Ekonomi – interaktiv läroapp · Öppna denna fil direkt i webbläsaren
+  </footer>
+
+  <script>
+    const MODULES = ['overview','rstrategies','flashcards','quiz','dragdrop','simulator','cases','glossary','reflection','envac'];
+    let completed = JSON.parse(localStorage.getItem('circularCompleted') || '[]');
+
+    // Navigation
+    document.querySelectorAll('#mainNav button').forEach(btn => {
+      btn.addEventListener('click', () => showModule(btn.dataset.module));
+    });
+
+    function showModule(id) {
+      document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelector(`[data-module="${id}"]`).classList.add('active');
+    }
+
+    function markComplete(id) {
+      if (!completed.includes(id)) completed.push(id);
+      localStorage.setItem('circularCompleted', JSON.stringify(completed));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const pct = (completed.length / MODULES.length) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent =
+        completed.length + ' av ' + MODULES.length + ' moduler klara';
+      MODULES.forEach(id => {
+        const btn = document.querySelector(`[data-module="${id}"]`);
+        if (btn) btn.classList.toggle('done', completed.includes(id));
+      });
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'sv-SE';
+        speechSynthesis.speak(u);
+      }
+    }
+
+    // R-strategier
+    const rStrategies = [
+      { name: 'Refuse', sv: 'Avstå', desc: 'Säg nej till det du inte behöver. Undvik onödig konsumtion och engångsprodukter.' },
+      { name: 'Rethink', sv: 'Tänk om', desc: 'Utmana hur vi använder produkter. Kan vi dela, hyra eller använda på nya sätt?' },
+      { name: 'Reduce', sv: 'Minska', desc: 'Använd färre resurser och mindre material i produktion och konsumtion.' },
+      { name: 'Reuse', sv: 'Återanvänd', desc: 'Använd produkten igen i samma form, t.ex. second hand eller refill.' },
+      { name: 'Repair', sv: 'Reparera', desc: 'Laga trasiga produkter istället för att kasta och köpa nytt.' },
+      { name: 'Refurbish', sv: 'Renovera', desc: 'Uppgradera och fräscha upp produkter så de blir som nya.' },
+      { name: 'Remanufacture', sv: 'Omtillverka', desc: 'Demontera produkter och bygg om dem till nya produkter med samma kvalitet.' },
+      { name: 'Repurpose', sv: 'Ge nytt syfte', desc: 'Använd produkten till något helt annat än det ursprungliga syftet.' },
+      { name: 'Recycle', sv: 'Återvinn', desc: 'Bryt ner material och gör nya produkter. Sista utväg i kretsloppet.' },
+      { name: 'Recover', sv: 'Återvinn energi', desc: 'Extrahera energi från material som inte kan återvinnas på annat sätt.' }
+    ];
+
+    const rGrid = document.getElementById('rGrid');
+    const rDetail = document.getElementById('rDetail');
+    rStrategies.forEach((s, i) => {
+      const el = document.createElement('div');
+      el.className = 'r-item';
+      el.innerHTML = `<strong>${s.name}</strong><span>${s.sv}</span>`;
+      el.onclick = () => {
+        document.querySelectorAll('.r-item').forEach(x => x.classList.remove('active'));
+        el.classList.add('active');
+        rDetail.innerHTML = `<strong>${s.name} (${s.sv})</strong><br>${s.desc}`;
+      };
+      rGrid.appendChild(el);
+    });
+
+    // Flashcards
+    const cards = [
+      { front: 'Cirkulär ekonomi', back: 'Ett ekonomiskt system utan avfall, där resurser hålls i kretslopp så länge som möjligt.' },
+      { front: 'Linjär ekonomi', back: 'Modellen "take-make-waste": ta råvaror, tillverka, använd, kasta.' },
+      { front: 'Industrial symbiosis', back: 'När företag delar biprodukter och avfall som blir råmaterial för varandra.' },
+      { front: 'Produkt som tjänst', back: 'Kunden betalar för funktionen (t.ex. ljus) istället för att äga produkten.' },
+      { front: 'Design for disassembly', back: 'Designa produkter så de enkelt kan tas isär för reparation eller återvinning.' },
+      { front: 'Biologisk cirkulering', back: 'Biologiska material (t.ex. mat, trä) återförs till naturen som näring.' },
+      { front: 'Teknisk cirkulering', back: 'Icke-biologiska material (metaller, plaster) återvinns till nya produkter.' },
+      { front: 'Planerad obsolesens', back: 'Produkter designade med kort livslängd för att tvinga nyköp – motsatsen till cirkulär ekonomi.' },
+      { front: 'Extended producer responsibility', back: 'Tillverkaren ansvarar för produktens hela livscykel, inklusive återvinning.' },
+      { front: 'Craddle to Craddle', back: 'Designfilosofi där allt material antingen är biologiskt nedbrytbart eller tekniskt återvinningsbart.' },
+      { front: 'Pneumatisk sopsug (Envac)', back: 'Automatiserat system som transporterar avfall via underjordiska rör med lufttryck – inga sopbilar behövs i gatumiljön.' }
+    ];
+    let cardIndex = 0;
+
+    function renderCard() {
+      document.getElementById('flashcard').classList.remove('flipped');
+      document.getElementById('cardFront').textContent = cards[cardIndex].front;
+      document.getElementById('cardBack').textContent = cards[cardIndex].back;
+      document.getElementById('cardCounter').textContent = (cardIndex + 1) + ' / ' + cards.length;
+    }
+
+    function nextCard() { cardIndex = (cardIndex + 1) % cards.length; renderCard(); }
+    function prevCard() { cardIndex = (cardIndex - 1 + cards.length) % cards.length; renderCard(); }
+    renderCard();
+
+    // Quiz
+    const quizData = [
+      {
+        q: 'Vilket är INTE en del av cirkulär ekonomi?',
+        options: ['Designa för längre livslängd', 'Materialåtervinning', 'Planerad obsolesens', 'Reparationsservice'],
+        correct: 2,
+        explain: 'Planerad obsolesens innebär medvetet korta livslängder – motsatsen till cirkulär ekonomi.'
+      },
+      {
+        q: 'Vad menas med "produkt som tjänst"?',
+        options: ['Produkten säljs med abonnemang på Netflix', 'Kunden betalar för funktionen, inte ägandet', 'Produkten tillverkas snabbare', 'Produkten säljs bara online'],
+        correct: 1,
+        explain: 'T.ex. betalar du för ljus (Philips), inte för själva lampan – tillverkaren äger och underhåller produkten.'
+      },
+      {
+        q: 'Vilken R-strategi är bäst för miljön?',
+        options: ['Recycle (återvinna)', 'Refuse (avstå)', 'Recover (energiåtervinning)', 'Repurpose (ge nytt syfte)'],
+        correct: 1,
+        explain: 'Refuse (avstå) är högst upp i hierarkin – det bästa avfallet är det som aldrig skapas.'
+      },
+      {
+        q: 'Vad är industrial symbiosis?',
+        options: ['Robotar som samarbetar i fabriker', 'Företag som delar biprodukter som råmaterial', 'Symbios mellan djur och växter', 'Delning av kontorslokaler'],
+        correct: 1,
+        explain: 'Kalundborg i Danmark är ett känt exempel där företag utbyter avfall och biprodukter.'
+      },
+      {
+        q: 'Vilken av Ellen MacArthur Foundations tre principer handlar om att ge tillbaka till naturen?',
+        options: ['Designa bort avfall', 'Håll material i bruk', 'Regenerera natur', 'Minska konsumtion'],
+        correct: 2,
+        explain: 'Regenerera natur innebär att ge ekosystemen mer än vi tar – t.ex. genom kompostering och biologisk cirkulering.'
+      },
+      {
+        q: 'Vad skiljer teknisk cirkulering från biologisk cirkulering?',
+        options: ['Teknisk = digitala produkter', 'Biologisk = naturmaterial, teknisk = metaller/plaster', 'Ingen skillnad', 'Teknisk = snabbare process'],
+        correct: 1,
+        explain: 'Biologiska material återförs till naturen. Tekniska material (metaller, plaster) återvinns till nya produkter.'
+      },
+      {
+        q: 'Patagonias Worn Wear-program är ett exempel på:',
+        options: ['Energiåtervinning', 'Reparation och återanvändning', 'Produkt som tjänst', 'Industrial symbiosis'],
+        correct: 1,
+        explain: 'Patagonia reparerar kläder gratis och säljer begagnade plagg – klassiskt exempel på reparera och återanvänd.'
+      },
+      {
+        q: 'Varför är återvinning (recycle) långt ner i R-hierarkin?',
+        options: ['Det är dyrt', 'Material förlorar kvalitet och det kräver energi', 'Det är olagligt i Sverige', 'För få återvinningsstationer'],
+        correct: 1,
+        explain: 'Återvinning är bättre än deponi, men material tappar ofta kvalitet och processen kräver energi. Reparation och återanvändning är bättre.'
+      },
+      {
+        q: 'Vad är Envacs pneumatiska sopsugssystem ett exempel på inom cirkulär ekonomi?',
+        options: ['Planerad obsolesens', 'Smart infrastruktur som möjliggör källsortering och minskar transportutsläpp', 'Industrial symbiosis', 'Downcycling'],
+        correct: 1,
+        explain: 'Envacs system automatiserar avfallsinsamling, möjliggör fraktionssortering vid källan och reducerar transporternas CO₂-utsläpp drastiskt – ett konkret verktyg för cirkulär ekonomi.'
+      },
+      {
+        q: 'Hur mycket kan Envacs system minska transport- och insamlingskostnaderna jämfört med traditionella metoder?',
+        options: ['5–10%', '20–30%', 'Minst 50%', '80–90%'],
+        correct: 2,
+        explain: 'Envac uppger att deras sorteringslösningar minskar transport- och insamlingskostnaderna med minst 50% jämfört med konkurrerande system.'
+      }
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = 0;
+
+    function renderQuiz() {
+      if (quizIndex >= quizData.length) {
+        document.getElementById('quizQuestion').textContent = 'Klart! Du fick ' + quizScore + ' av ' + quizData.length + ' rätt.';
+        document.getElementById('quizOptions').innerHTML = '';
+        document.getElementById('quizFeedback').classList.remove('show');
+        document.getElementById('quizNextBtn').style.display = 'none';
+        return;
+      }
+      const q = quizData[quizIndex];
+      document.getElementById('quizQuestion').textContent = q.q;
+      document.getElementById('quizOptions').innerHTML = q.options.map((opt, i) =>
+        `<button class="quiz-option" onclick="answerQuiz(${i})">${opt}</button>`
+      ).join('');
+      document.getElementById('quizFeedback').classList.remove('show', 'correct', 'wrong');
+      document.getElementById('quizNextBtn').style.display = 'none';
+    }
+
+    function answerQuiz(selected) {
+      const q = quizData[quizIndex];
+      const opts = document.querySelectorAll('.quiz-option');
+      opts.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correct) btn.classList.add('correct');
+        else if (i === selected) btn.classList.add('wrong');
+      });
+      const fb = document.getElementById('quizFeedback');
+      const correct = selected === q.correct;
+      if (correct) quizScore++;
+      quizAnswered++;
+      document.getElementById('quizScore').textContent = 'Poäng: ' + quizScore + ' / ' + quizAnswered;
+      fb.textContent = (correct ? '✓ Rätt! ' : '✗ Fel. ') + q.explain;
+      fb.className = 'quiz-feedback show ' + (correct ? 'correct' : 'wrong');
+      document.getElementById('quizNextBtn').style.display = 'inline-block';
+    }
+
+    function nextQuizQuestion() { quizIndex++; renderQuiz(); }
+    renderQuiz();
+
+    // Drag and drop
+    const sortItems = [
+      { text: 'Kasta efter användning', type: 'linear' },
+      { text: 'Reparera istället för att köpa nytt', type: 'circular' },
+      { text: 'Engångsprodukter', type: 'linear' },
+      { text: 'Produkt-som-tjänst', type: 'circular' },
+      { text: 'Designa för kort livslängd', type: 'linear' },
+      { text: 'Materialåtervinning i slutet av livscykeln', type: 'circular' },
+      { text: 'Take-make-waste', type: 'linear' },
+      { text: 'Second hand-försäljning', type: 'circular' },
+      { text: 'Planerad obsolesens', type: 'linear' },
+      { text: 'Industriell symbios', type: 'circular' }
+    ];
+
+    function initDragDrop() {
+      const pool = document.getElementById('dragPool');
+      pool.innerHTML = '';
+      document.querySelectorAll('.drop-zone').forEach(z => {
+        z.querySelectorAll('.draggable').forEach(d => d.remove());
+      });
+      document.getElementById('sortResult').classList.remove('show');
+
+      sortItems.forEach(item => {
+        const el = document.createElement('span');
+        el.className = 'draggable';
+        el.textContent = item.text;
+        el.draggable = true;
+        el.dataset.type = item.type;
+        el.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', item.text);
+          el.classList.add('dragging');
+        });
+        el.addEventListener('dragend', () => el.classList.remove('dragging'));
+        pool.appendChild(el);
+      });
+    }
+
+    document.querySelectorAll('.drop-zone').forEach(zone => {
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        const text = e.dataTransfer.getData('text/plain');
+        const dragging = document.querySelector('.dragging');
+        if (dragging) zone.appendChild(dragging);
+      });
+    });
+
+    document.getElementById('dragPool').addEventListener('dragover', e => e.preventDefault());
+    document.getElementById('dragPool').addEventListener('drop', e => {
+      e.preventDefault();
+      const dragging = document.querySelector('.dragging');
+      if (dragging) document.getElementById('dragPool').appendChild(dragging);
+    });
+
+    function checkSorting() {
+      let correct = 0, total = 0;
+      document.querySelectorAll('.drop-zone').forEach(zone => {
+        const expected = zone.dataset.type;
+        zone.querySelectorAll('.draggable').forEach(el => {
+          total++;
+          const isCorrect = el.dataset.type === expected;
+          if (isCorrect) correct++;
+          el.classList.toggle('correct-item', isCorrect);
+          el.classList.toggle('wrong-item', !isCorrect);
+        });
+      });
+      const pool = document.getElementById('dragPool');
+      pool.querySelectorAll('.draggable').forEach(el => {
+        total++;
+        el.classList.add('wrong-item');
+      });
+      const result = document.getElementById('sortResult');
+      result.textContent = `Du fick ${correct} av ${sortItems.length} rätt!` +
+        (correct === sortItems.length ? ' Perfekt!' : ' Försök igen eller flytta de röda etiketterna.');
+      result.className = 'sort-result show';
+      result.style.background = correct === sortItems.length ? 'var(--circular-bg)' : 'var(--linear-bg)';
+    }
+
+    function resetSorting() { initDragDrop(); }
+    initDragDrop();
+
+    // Simulator
+    function updateSim() {
+      const years = parseInt(document.getElementById('years').value);
+      document.getElementById('yearsVal').textContent = years;
+
+      const disposableCount = Math.ceil(years / 2);
+      const repairs = Math.max(0, Math.floor((years - 2) / 4));
+      const repairableCo2 = 15 + repairs * 2;
+      const disposableCo2 = disposableCount * 12;
+
+      document.getElementById('simDisposable').textContent = disposableCount;
+      document.getElementById('simRepairable').textContent = 1;
+      document.getElementById('simRepairs').textContent = repairs;
+      document.getElementById('simDisposableCo2').textContent = '≈ ' + disposableCo2 + ' kg CO₂';
+      document.getElementById('simRepairableCo2').textContent = '≈ ' + repairableCo2 + ' kg CO₂';
+
+      const saved = disposableCo2 - repairableCo2;
+      document.getElementById('simSummary').textContent =
+        saved > 0
+          ? `Med en reparerbar produkt sparar du cirka ${saved} kg CO₂ jämfört med engångsprodukter under ${years} år.`
+          : 'Under kort tid spelar skillnaden mindre roll – men ju längre du använder, desto större blir vinsten.';
+    }
+    updateSim();
+
+    // Case studies
+    function toggleCase(header) {
+      header.parentElement.classList.toggle('open');
+    }
+
+    // Glossary
+    const glossaryData = [
+      ['Cirkulär ekonomi', 'Ett ekonomiskt system utan avfall och förorening, där resurser hålls i kretslopp.'],
+      ['Linjär ekonomi', 'Den traditionella modellen: ta råvaror, tillverka, använd, kasta.'],
+      ['Biologisk cirkulering', 'Biologiska material återförs till naturen som kompost och näring.'],
+      ['Teknisk cirkulering', 'Metaller, plaster m.m. återvinns till nya produkter utan kvalitetsförlust.'],
+      ['Industrial symbiosis', 'Företag utbyter biprodukter och avfall som blir råmaterial för varandra.'],
+      ['Produkt som tjänst', 'Affärsmodell där kunden betalar för funktion, inte ägande (PaaS).'],
+      ['Extended Producer Responsibility (EPR)', 'Tillverkarens ansvar för produktens livscykel, inklusive återvinning.'],
+      ['Design for disassembly', 'Produkter designade för enkel demontering och materialåtervinning.'],
+      ['Craddle to Craddle', 'Design där allt material är antingen biologiskt nedbrytbart eller tekniskt återvinningsbart.'],
+      ['Planerad obsolesens', 'Produkter med medvetet kort livslängd för att driva nyköp.'],
+      ['Remanufacturing', 'Professionell process att återställa produkter till originalskick.'],
+      ['Urban mining', 'Återvinning av värdefulla metaller från elektronikavfall i städer.'],
+      ['Sharing economy', 'Delning av produkter och resurser (t.ex. bildelning, verktygslån).'],
+      ['Closed loop', 'Slutet kretslopp där utgångsmaterial blir ingångsmaterial utan avfall.'],
+      ['Downcycling', 'Återvinning där material tappar kvalitet (t.ex. plastflaska → fleece).'],
+      ['Upcycling', 'Kreativ återanvändning som ger produkten högre värde.']
+    ];
+
+    const glossaryList = document.getElementById('glossaryList');
+    glossaryData.forEach(([term, def]) => {
+      const dt = document.createElement('dt');
+      dt.textContent = term;
+      const dd = document.createElement('dd');
+      dd.textContent = def;
+      glossaryList.appendChild(dt);
+      glossaryList.appendChild(dd);
+    });
+
+    function filterGlossary(q) {
+      const lower = q.toLowerCase();
+      glossaryList.querySelectorAll('dt').forEach(dt => {
+        const dd = dt.nextElementSibling;
+        const match = dt.textContent.toLowerCase().includes(lower) ||
+                      dd.textContent.toLowerCase().includes(lower);
+        dt.classList.toggle('hidden', !match);
+        dd.classList.toggle('hidden', !match);
+      });
+    }
+
+    // Reflection
+    const savedReflection = localStorage.getItem('circularReflection');
+    if (savedReflection) document.getElementById('reflectionText').value = savedReflection;
+
+    function saveReflection() {
+      localStorage.setItem('circularReflection', document.getElementById('reflectionText').value);
+      const msg = document.getElementById('savedMsg');
+      msg.classList.add('show');
+      setTimeout(() => msg.classList.remove('show'), 2000);
+    }
+
+    updateProgress();
+  </script>
+</body>
+</html>
